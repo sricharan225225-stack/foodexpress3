@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Production architecture
+Use the user's specified Flask REST API, DynamoDB, AWS EC2, IAM and SNS for future production integration; do not substitute Supabase or Firebase, because the user explicitly selected this AWS architecture.
