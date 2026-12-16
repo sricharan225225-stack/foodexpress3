@@ -208,7 +208,8 @@ function FoodCard({ item, onAdd, isFavorite, onToggleFavorite }: {
 }
 
 function CustomerDashboard() {
-  const { menuItems, orders, profileName, addToCart } = useFoodExpress();
+  const { menuItems, orders, profiles, addToCart } = useFoodExpress();
+  const profileName = profiles.customer;
   const [section, setSection] = useState("discover");
   const [category, setCategory] = useState("All favorites");
   const [search, setSearch] = useState("");

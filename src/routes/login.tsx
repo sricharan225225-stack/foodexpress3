@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Bike, Check, ChevronRight, CircleUserRound, Mail, ShieldCheck, Store, UtensilsCrossed } from "lucide-react";
@@ -27,7 +27,8 @@ const roleOptions: { id: FoodRole; label: string; description: string; icon: typ
 ];
 
 function SignInPage() {
-  const { setProfileName } = useFoodExpress();
+  const { setRoleProfile } = useFoodExpress();
+  const navigate = useNavigate();
   const [isSignUp, setIsSignUp] = useState(true);
   const [role, setRole] = useState<FoodRole>("customer");
   const [name, setName] = useState("");
@@ -36,14 +37,16 @@ function SignInPage() {
 
   const saveDemoProfile = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!name.trim() || !email.trim()) return;
-    setProfileName(name.trim());
+    if (!email.trim() || (isSignUp && !name.trim())) return;
+    const displayName = name.trim() || (role === "restaurant" ? "Firestone Grill" : role === "delivery" ? "Taylor Rivera" : "Alex Morgan");
+    setName(displayName);
+    setRoleProfile(role, displayName);
     setComplete(true);
     toast.success("Your sample profile is ready. This demo does not create a real account.");
   };
 
-  const continueToDashboard = () => {
-    window.location.href = role === "customer" ? "/" : role === "restaurant" ? "/restaurant" : "/delivery";
+  const continueToDashboard = async () => {
+    await navigate({ to: role === "customer" ? "/" : role === "restaurant" ? "/restaurant" : "/delivery" });
   };
 
   if (complete) {

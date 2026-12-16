@@ -191,6 +191,8 @@ type FoodExpressContextValue = {
   cart: CartLine[];
   profileName: string;
   setProfileName: (name: string) => void;
+  profiles: Record<FoodRole, string>;
+  setRoleProfile: (role: FoodRole, name: string) => void;
   addToCart: (item: FoodItem) => void;
   adjustCartQuantity: (itemId: string, change: number) => void;
   placeOrders: () => DemoOrder[];
@@ -207,6 +209,16 @@ export function FoodExpressProvider({ children }: { children: ReactNode }) {
   const [orders, setOrders] = useState(demoOrders);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [profileName, setProfileName] = useState("Alex Morgan");
+  const [profiles, setProfiles] = useState<Record<FoodRole, string>>({
+    customer: "Alex Morgan",
+    restaurant: "Firestone Grill",
+    delivery: "Taylor Rivera",
+  });
+
+  const setRoleProfile = (role: FoodRole, name: string) => {
+    setProfiles((current) => ({ ...current, [role]: name }));
+    if (role === "customer") setProfileName(name);
+  };
 
   const addToCart = (item: FoodItem) => {
     if (!item.available) return;
@@ -267,6 +279,8 @@ export function FoodExpressProvider({ children }: { children: ReactNode }) {
       cart,
       profileName,
       setProfileName,
+      profiles,
+      setRoleProfile,
       addToCart,
       adjustCartQuantity,
       placeOrders,

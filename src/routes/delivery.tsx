@@ -80,7 +80,7 @@ function StoreIcon() {
 }
 
 function DeliveryDashboard() {
-  const { orders, updateOrder } = useFoodExpress();
+  const { orders, profiles, updateOrder } = useFoodExpress();
   const [section, setSection] = useState("requests");
   const availableOrders = orders.filter((order) => order.status === "ready");
   const acceptedOrders = orders.filter((order) => order.status === "picked-up");
@@ -91,14 +91,14 @@ function DeliveryDashboard() {
   return (
     <AppShell
       role="delivery"
-      profileName="Taylor Rivera"
+      profileName={profiles.delivery}
       activeSection={section}
       navItems={deliveryNav}
       onSectionChange={setSection}
       headerAction={<span className="rider-online"><span aria-hidden="true" />Available for requests</span>}
     >
       <div className="screen-heading">
-        <div><p className="eyebrow">Delivery partner</p><h1 className="page-title">Make their day, Taylor</h1><p className="page-subtitle">Here are the neighborhood deliveries ready for you today.</p></div>
+        <div><p className="eyebrow">Delivery partner</p><h1 className="page-title">Make their day, {profiles.delivery.split(/\s+/)[0]}</h1><p className="page-subtitle">Here are the neighborhood deliveries ready for you today.</p></div>
         <span className="rider-rating"><Star size={15} fill="currentColor" /> 4.98 <span>rider rating</span></span>
       </div>
 

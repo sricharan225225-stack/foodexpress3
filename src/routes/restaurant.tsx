@@ -84,7 +84,7 @@ function OrderTile({ order, onUpdate }: { order: DemoOrder; onUpdate: (id: strin
   );
 }
 
-function MenuItemDialog({ item, onSave }: { item: FoodItem | null; onSave: (item: Omit<FoodItem, "id"> & { id?: string }) => void }) {
+function MenuItemDialog({ item, restaurantName, onSave }: { item: FoodItem | null; restaurantName: string; onSave: (item: Omit<FoodItem, "id"> & { id?: string }) => void }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(item?.name ?? "");
   const [description, setDescription] = useState(item?.description ?? "");
@@ -104,7 +104,7 @@ function MenuItemDialog({ item, onSave }: { item: FoodItem | null; onSave: (item
       ...(item ? { id: item.id } : {}),
       name: name.trim(),
       description: description.trim() || "Freshly made in our kitchen",
-      restaurant: item?.restaurant ?? "Firestone Grill",
+      restaurant: item?.restaurant ?? restaurantName,
       category,
       rating: item?.rating ?? 4.8,
       price: parsedPrice,
@@ -145,31 +145,34 @@ function MenuItemDialog({ item, onSave }: { item: FoodItem | null; onSave: (item
 }
 
 function RestaurantDashboard() {
-  const { menuItems, orders, profileName, updateOrder, saveMenuItem, toggleMenuAvailability, removeMenuItem } = useFoodExpress();
+  const { menuItems, orders, profiles, updateOrder, saveMenuItem, toggleMenuAvailability, removeMenuItem } = useFoodExpress();
+  const restaurantName = profiles.restaurant;
   const [section, setSection] = useState("orders");
-  const incomingOrders = orders.filter((order) => !["delivered", "rejected", "picked-up"].includes(order.status));
+  const restaurantMenu = menuItems.filter((item) => item.restaurant === restaurantName);
+  const restaurantOrders = orders.filter((order) => order.restaurantName === restaurantName);
+  const incomingOrders = restaurantOrders.filter((order) => !["delivered", "rejected", "picked-up"].includes(order.status));
   const pendingCount = incomingOrders.filter((order) => order.status === "new").length;
   const preparingCount = incomingOrders.filter((order) => order.status === "preparing").length;
-  const todaySales = useMemo(() => orders.filter((order) => order.status !== "rejected").reduce((sum, order) => sum + order.total, 0), [orders]);
+  const todaySales = useMemo(() => restaurantOrders.filter((order) => order.status !== "rejected").reduce((sum, order) => sum + order.total, 0), [restaurantOrders]);
 
   return (
     <AppShell
       role="restaurant"
-      profileName="Firestone Grill"
+      profileName={restaurantName}
       activeSection={section}
       navItems={restaurantNav}
       onSectionChange={setSection}
       headerAction={<span className="restaurant-live"><span aria-hidden="true" />Open for orders</span>}
     >
       <div className="screen-heading">
-        <div><p className="eyebrow">Restaurant workspace</p><h1 className="page-title">Good afternoon, Firestone</h1><p className="page-subtitle">Here’s what’s happening with your kitchen today.</p></div>
+        <div><p className="eyebrow">Restaurant workspace</p><h1 className="page-title">Good afternoon, {restaurantName}</h1><p className="page-subtitle">Here’s what’s happening with your kitchen today.</p></div>
       </div>
 
       <div className="stat-grid">
-        <Stat icon={PackageCheck} label="Orders today" value={String(orders.length)} note={`${pendingCount} new to review`} />
+        <Stat icon={PackageCheck} label="Orders today" value={String(restaurantOrders.length)} note={`${pendingCount} new to review`} />
         <Stat icon={Clock3} label="Being prepared" value={String(preparingCount)} note="Keep those tickets moving" />
         <Stat icon={CircleDollarSign} label="Sample sales" value={money(todaySales)} note="Across all demo orders" />
-        <Stat icon={UtensilsCrossed} label="Menu items" value={String(menuItems.length)} note="Manage availability below" />
+        <Stat icon={UtensilsCrossed} label="Menu items" value={String(restaurantMenu.length)} note="Manage availability below" />
       </div>
 
       {section === "orders" ? (
@@ -186,7 +189,7 @@ function RestaurantDashboard() {
             <div className="kitchen-hours"><span className="kitchen-dot" /><div><strong>Now serving Brooklyn</strong><p>Typical delivery: 25–35 minutes</p></div></div>
             <div className="quick-stat"><span>Waiting for acceptance</span><strong>{pendingCount}</strong></div>
             <div className="quick-stat"><span>In the kitchen</span><strong>{preparingCount}</strong></div>
-            <div className="quick-stat"><span>Ready to hand off</span><strong>{orders.filter((order) => order.status === "ready").length}</strong></div>
+            <div className="quick-stat"><span>Ready to hand off</span><strong>{restaurantOrders.filter((order) => order.status === "ready").length}</strong></div>
             <Button className="w-full mt-5" variant="outline" onClick={() => setSection("menu")}><UtensilsCrossed size={15} />Manage your menu</Button>
             <p className="small-note"><Bike size={13} /> Delivery pickup and customer updates use sample data in this preview.</p>
           </aside>
@@ -195,18 +198,18 @@ function RestaurantDashboard() {
         <section className="panel-card">
           <div className="panel-title-row">
             <div><h2>Your menu</h2><p>Adjust item details and availability for this sample kitchen.</p></div>
-            <MenuItemDialog item={null} onSave={saveMenuItem} />
+            <MenuItemDialog item={null} restaurantName={restaurantName} onSave={saveMenuItem} />
           </div>
-          {menuItems.length > 0 ? (
+          {restaurantMenu.length > 0 ? (
             <div className="menu-list">
-              {menuItems.map((item) => (
+              {restaurantMenu.map((item) => (
                 <article className="menu-row" key={item.id}>
                   <img src={item.image} alt="" width={132} height={124} loading="lazy" />
                   <div className="menu-row-copy"><h3>{item.name}</h3><p>{item.description} · {item.category}</p><strong>{money(item.price)}</strong></div>
                   <div className="menu-row-controls">
                     <span className={`status-badge ${item.available ? "tone-success" : "tone-muted"}`}>{item.available ? "Available" : "Hidden"}</span>
                     <Button variant="outline" size="icon" aria-label={`${item.available ? "Hide" : "Show"} ${item.name}`} onClick={() => { toggleMenuAvailability(item.id); toast.success(`${item.name} availability updated.`); }}>{item.available ? <EyeOff size={14} /> : <Eye size={14} />}</Button>
-                    <MenuItemDialog item={item} onSave={saveMenuItem} />
+                    <MenuItemDialog item={item} restaurantName={restaurantName} onSave={saveMenuItem} />
                     <Button variant="outline" size="icon" aria-label={`Delete ${item.name}`} onClick={() => { removeMenuItem(item.id); toast.success(`${item.name} removed from the sample menu.`); }}><Trash2 size={14} /></Button>
                   </div>
                 </article>
