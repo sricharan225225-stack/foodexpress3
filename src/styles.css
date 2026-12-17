@@ -1487,4 +1487,22 @@
     align-items: flex-start;
     padding: 29px 20px 40px;
   }
+
+  .delivery-summary-banner {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .delivery-zone {
+    margin-left: 56px;
+  }
+
+  .rider-rating {
+    font-size: 11px;
+  }
+
+  .active-order-peek {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }

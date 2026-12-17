@@ -3,7 +3,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
   BadgeCheck, Bike, Check, CircleDollarSign, Clock3, Eye, EyeOff, ListPlus,
-  Minus, PackageCheck, Pencil, Plus, Store, Trash2, UtensilsCrossed, X,
+  PackageCheck, Pencil, Plus, Store, Trash2, UtensilsCrossed, X,
 } from "lucide-react";
 
 import type { NavItem } from "@/components/foodexpress/app-shell";

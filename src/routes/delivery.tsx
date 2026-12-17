@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import {
   ArrowDown, ArrowUp, BadgeCheck, Bike, Check, Clock3, MapPin, Navigation,
-  PackageCheck, Route as RouteIcon, ShoppingBag, Star, Truck,
+  PackageCheck, Route as RouteIcon, ShoppingBag, Star,
 } from "lucide-react";
 
 import type { NavItem } from "@/components/foodexpress/app-shell";
